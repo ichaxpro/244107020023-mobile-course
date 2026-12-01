@@ -46,7 +46,9 @@ File workflow: [`.github/workflows/flutter-ci.yml`](../../.github/workflows/flut
   - `group: ${{ github.workflow }}-${{ github.ref }}` dengan `cancel-in-progress: true` untuk membatalkan run lama saat ada commit baru pada ref yang sama.
 - **Monorepo Working Directory**:
   - `defaults.run.working-directory: 05-week-5-local-storage-offline-first/week5_offline_notes` agar seluruh perintah Flutter/Dart berjalan di direktori project Week 5.
-- **Artefak (`actions/upload-artifact@v4`)**:
+- **Environment & Actions**:
+  - `ubuntu-latest`, `actions/checkout@v7`, `actions/setup-java@v5` (Java 17 Temurin), `subosito/flutter-action@v2` (`channel: stable`, `flutter-version: '3.47.2'`, `cache: true`) — versi Flutter dipin agar konsisten dengan SDK lokal dan mencegah kegagalan `--fatal-infos` akibat perubahan deprecations pada versi terbaru (`3.50.1`).
+- **Artefak (`actions/upload-artifact@v7`)**:
   - `android-builds` (`retention-days: 7`, `if-no-files-found: error`):
     - `build/app/outputs/flutter-apk/app-release.apk`
     - `build/app/outputs/bundle/release/app-release.aab`
