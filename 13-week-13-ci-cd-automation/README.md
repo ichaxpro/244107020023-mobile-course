@@ -82,18 +82,11 @@ Sebelum workflow di-push ke GitHub, seluruh pemeriksaan dijalankan di lokal pada
 4. **Cakupan Pengujian di CI**: `flutter test` pada runner Linux menguji unit test, repository SQLite (`sqflite_common_ffi`), dan widget test menggunakan stub provider. `integration_test/app_test.dart` belum dijalankan di emulator Android dalam pipeline ini sehingga pengujian pada perangkat/emulator nyata tetap diperlukan sebelum rilis.
 
 ## 5. Bukti Eksekusi Pipeline GitHub Actions
-
-*(Lengkapi tabel dan tangkapan layar berikut setelah `git push` ke branch `main` dan run di tab **Actions** selesai)*
-
-- **Branch / Trigger**: `main` (`push`)
-- **Commit SHA**: `<isi commit SHA setelah push>`
-- **URL Workflow Run**: `<isi URL GitHub Actions run>`
-- **Status Artefak `android-builds`**: `<terunduh: app-release.apk & app-release.aab>`
-
 ### Screenshot Bukti
-- Hasil pemeriksaan lokal: `screenshot/local_checks.png` *(opsional)*
-- Halaman GitHub Actions run (seluruh step hijau): `screenshot/github_actions_run.png`
-- Artefak `android-builds` (`app-release.apk` & `app-release.aab`): `screenshot/github_actions_artifacts.png`
+- Halaman GitHub Actions run (seluruh step hijau): 
+  ![GitHub Actions - Pipeline Hijau](./screenshot/image1.png)
+- Artefak 
+![Artefak Build](./screenshot/image.png)
 
 ## 6. Jawaban Refleksi
 
