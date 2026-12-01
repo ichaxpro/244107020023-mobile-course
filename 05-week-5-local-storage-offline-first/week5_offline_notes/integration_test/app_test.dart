@@ -11,15 +11,17 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   // ─── Alur utama: membuka app → melihat tampilan awal ───────────────────────
-  testWidgets('app terbuka dan menampilkan halaman Catatan Offline',
-      (tester) async {
+  testWidgets('app terbuka dan menampilkan halaman Catatan Offline', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           notesProvider.overrideWith(IntegrationTestNotesNotifier.new),
           dirtyNotesCountProvider.overrideWith((ref) async => 1),
-          forceOfflineProvider
-              .overrideWith(IntegrationTestForceOfflineNotifier.new),
+          forceOfflineProvider.overrideWith(
+            IntegrationTestForceOfflineNotifier.new,
+          ),
         ],
         child: const MyApp(),
       ),
@@ -35,15 +37,17 @@ void main() {
   });
 
   // ─── Alur pencarian: masukkan query → filter berjalan ──────────────────────
-  testWidgets('pengguna mengetik query dan daftar catatan terfilter',
-      (tester) async {
+  testWidgets('pengguna mengetik query dan daftar catatan terfilter', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           notesProvider.overrideWith(IntegrationTestNotesNotifier.new),
           dirtyNotesCountProvider.overrideWith((ref) async => 0),
-          forceOfflineProvider
-              .overrideWith(IntegrationTestForceOfflineNotifier.new),
+          forceOfflineProvider.overrideWith(
+            IntegrationTestForceOfflineNotifier.new,
+          ),
         ],
         child: const MyApp(),
       ),
@@ -75,14 +79,14 @@ void main() {
 class IntegrationTestNotesNotifier extends NotesNotifier {
   @override
   Future<List<Note>> build() async => [
-        Note(
-          id: 99,
-          title: 'Integrasi Note',
-          body: 'Catatan untuk integration test',
-          updatedAt: DateTime(2026, 11, 19),
-          dirty: true,
-        ),
-      ];
+    Note(
+      id: 99,
+      title: 'Integrasi Note',
+      body: 'Catatan untuk integration test',
+      updatedAt: DateTime(2026, 11, 19),
+      dirty: true,
+    ),
+  ];
 }
 
 class IntegrationTestForceOfflineNotifier extends ForceOfflineNotifier {

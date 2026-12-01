@@ -61,10 +61,7 @@ class NotesPage extends ConsumerWidget {
             const _SearchInput(),
             const SizedBox(height: 16),
             filteredNotes.when(
-              data: (items) => _NotesList(
-                notes: items,
-                query: currentQuery,
-              ),
+              data: (items) => _NotesList(notes: items, query: currentQuery),
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) => Text('Gagal memuat catatan: $error'),
             ),
@@ -119,7 +116,8 @@ class _SearchInputState extends ConsumerState<_SearchInput> {
               )
             : null,
         filled: true,
-        fillColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+        fillColor: Theme.of(context).colorScheme.surfaceContainerHighest
+            .withValues(alpha: 0.3),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -158,8 +156,8 @@ class _OfflineControls extends StatelessWidget {
               onChanged: forceOffline.isLoading
                   ? null
                   : (value) => ref
-                      .read(forceOfflineProvider.notifier)
-                      .setForceOffline(value),
+                        .read(forceOfflineProvider.notifier)
+                        .setForceOffline(value),
             ),
             SizedBox(
               width: double.infinity,
@@ -167,11 +165,14 @@ class _OfflineControls extends StatelessWidget {
                 onPressed: isOffline
                     ? null
                     : () async {
-                        final count =
-                            await ref.read(notesProvider.notifier).sync();
+                        final count = await ref
+                            .read(notesProvider.notifier)
+                            .sync();
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('$count catatan tersinkron')),
+                            SnackBar(
+                              content: Text('$count catatan tersinkron'),
+                            ),
                           );
                         }
                       },
@@ -203,7 +204,10 @@ class _DirtyBadge extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(count == 0 ? Icons.cloud_done : Icons.cloud_upload, color: color),
+          Icon(
+            count == 0 ? Icons.cloud_done : Icons.cloud_upload,
+            color: color,
+          ),
           const SizedBox(width: 12),
           Text(
             'Belum tersinkron: $count',
@@ -244,7 +248,9 @@ class _NotesList extends StatelessWidget {
       }
       return const Padding(
         padding: EdgeInsets.only(top: 48),
-        child: Center(child: Text('Belum ada catatan. Tekan + untuk menambah.')),
+        child: Center(
+          child: Text('Belum ada catatan. Tekan + untuk menambah.'),
+        ),
       );
     }
 
@@ -318,10 +324,9 @@ Future<void> _showAddNoteDialog(BuildContext context, WidgetRef ref) async {
           onPressed: () async {
             final title = titleController.text.trim();
             if (title.isEmpty) return;
-            await ref.read(notesProvider.notifier).addNote(
-                  title: title,
-                  body: bodyController.text.trim(),
-                );
+            await ref
+                .read(notesProvider.notifier)
+                .addNote(title: title, body: bodyController.text.trim());
             if (dialogContext.mounted) Navigator.pop(dialogContext);
           },
           child: const Text('Simpan'),

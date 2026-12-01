@@ -9,8 +9,7 @@ final noteRepositoryProvider = Provider<NoteRepository>(
   (ref) => NoteRepository(),
 );
 
-final forceOfflineProvider =
-    AsyncNotifierProvider<ForceOfflineNotifier, bool>(
+final forceOfflineProvider = AsyncNotifierProvider<ForceOfflineNotifier, bool>(
   ForceOfflineNotifier.new,
 );
 
@@ -37,8 +36,9 @@ final prefsRepositoryProvider = Provider<PrefsRepository>(
   (ref) => PrefsRepository(),
 );
 
-final notesProvider =
-    AsyncNotifierProvider<NotesNotifier, List<Note>>(NotesNotifier.new);
+final notesProvider = AsyncNotifierProvider<NotesNotifier, List<Note>>(
+  NotesNotifier.new,
+);
 
 final dirtyNotesCountProvider = FutureProvider<int>((ref) {
   return ref.read(noteRepositoryProvider).countDirty();
@@ -79,8 +79,9 @@ final searchNotesUseCaseProvider = Provider<SearchNotesUseCase>((ref) {
 });
 
 /// Notifier untuk mengelola teks query pencarian
-final searchQueryProvider =
-    NotifierProvider<SearchQueryNotifier, String>(SearchQueryNotifier.new);
+final searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(
+  SearchQueryNotifier.new,
+);
 
 class SearchQueryNotifier extends Notifier<String> {
   @override
