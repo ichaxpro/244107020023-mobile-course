@@ -22,7 +22,10 @@ class AnnouncementPage extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 'Announcement Detail #$id',
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 12),
               Text(

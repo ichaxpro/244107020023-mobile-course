@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
 import '../routes.dart';
 
 final _local = FlutterLocalNotificationsPlugin();
@@ -25,34 +26,36 @@ void registerBackgroundHandler() {
 }
 
 Future<void> initFcmToken({
-  required Future<void> Function(String token) onToken,
+  Future<void> Function(String token)? onToken,
 }) async {
-  final token = await FirebaseMessaging.instance.getToken();
-  if (token != null) {
-    debugPrint('==================================================');
-    debugPrint('FCM TOKEN: $token');
-    debugPrint('==================================================');
-    await onToken(token);
-  }
+  if (onToken != null) {
+    final token = await FirebaseMessaging.instance.getToken();
+    if (token != null) {
+      await onToken(token);
+    }
 
-  FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
-    debugPrint('FCM TOKEN REFRESHED: $newToken');
-    onToken(newToken);
-  });
+    FirebaseMessaging.instance.onTokenRefresh.listen(onToken);
+  }
 
   await FirebaseMessaging.instance.subscribeToTopic('campus-announcement');
 }
 
 Future<bool> requestNotificationPermission() async {
   final settings = await FirebaseMessaging.instance.requestPermission(
-    alert: true, badge: true, sound: true,
-    announcement: false, carPlay: false, criticalAlert: false,
+    alert: true,
+    badge: true,
+    sound: true,
+    announcement: false,
+    carPlay: false,
+    criticalAlert: false,
   );
   return settings.authorizationStatus == AuthorizationStatus.authorized ||
       settings.authorizationStatus == AuthorizationStatus.provisional;
 }
 
-Future<void> initLocalNotifications({void Function(String route)? onNavigate}) async {
+Future<void> initLocalNotifications({
+  void Function(String route)? onNavigate,
+}) async {
   if (onNavigate != null) _onRouteTap = onNavigate;
   const android = AndroidInitializationSettings('@mipmap/ic_launcher');
   const ios = DarwinInitializationSettings();
@@ -67,8 +70,10 @@ Future<void> initLocalNotifications({void Function(String route)? onNavigate}) a
     },
   );
 
-  final androidPlugin = _local.resolvePlatformSpecificImplementation<
-      AndroidFlutterLocalNotificationsPlugin>();
+  final androidPlugin = _local
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
   if (androidPlugin != null) {
     await androidPlugin.createNotificationChannel(_channel);
   }

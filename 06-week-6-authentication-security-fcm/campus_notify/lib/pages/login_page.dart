@@ -7,9 +7,7 @@ class LoginPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Campus Notify - Login')),
-      body: const Center(
-        child: Text('Login Page Placeholder'),
-      ),
+      body: const Center(child: Text('Login Page Placeholder')),
     );
   }
 }

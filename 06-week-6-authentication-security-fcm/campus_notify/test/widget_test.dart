@@ -5,10 +5,7 @@ import 'package:campus_notify/main.dart';
 void main() {
   testWidgets('App renders login page by default', (WidgetTester tester) async {
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const MyApp(),
-      ),
+      UncontrolledProviderScope(container: container, child: const MyApp()),
     );
     await tester.pumpAndSettle();
 
