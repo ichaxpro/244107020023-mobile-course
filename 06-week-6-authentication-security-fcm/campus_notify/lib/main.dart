@@ -64,6 +64,15 @@ Future<void> main() async {
     router.go(route);
   });
 
+  // Restore the stored session before the router runs its first redirect.
+  try {
+    await container
+        .read(authStateProvider.future)
+        .timeout(const Duration(seconds: 5));
+  } catch (error, stack) {
+    unawaited(FirebaseCrashlytics.instance.recordError(error, stack));
+  }
+
   runApp(UncontrolledProviderScope(container: container, child: const MyApp()));
 
   // Handle deep link from terminated or initial notification state after app builds

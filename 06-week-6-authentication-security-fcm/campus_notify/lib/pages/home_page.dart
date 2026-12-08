@@ -33,14 +33,14 @@ class _HomePageState extends State<HomePage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text('Home Page Placeholder'),
-            if (kDebugMode) ...[
+            if (kDebugMode || const bool.fromEnvironment('TELEMETRY_TEST')) ...[
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: () async {
                   await FirebaseCrashlytics.instance.recordError(
                     StateError('Manual non-fatal Crashlytics verification'),
                     StackTrace.current,
-                    reason: 'Debug-only telemetry verification',
+                    reason: 'Test-build telemetry verification',
                     fatal: false,
                   );
                   if (context.mounted) {
