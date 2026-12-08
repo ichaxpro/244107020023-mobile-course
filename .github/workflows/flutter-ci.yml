@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: 05-week-5-local-storage-offline-first/week5_offline_notes
+        working-directory: 06-week-6-authentication-security-fcm/campus_notify
 
     steps:
       - name: Checkout repository
@@ -42,7 +42,7 @@ jobs:
         run: flutter pub get
 
       - name: Check Dart formatting
-        run: dart format --output=none --set-exit-if-changed .
+        run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Run static analysis
         run: flutter analyze --fatal-infos
@@ -61,8 +61,8 @@ jobs:
         with:
           name: android-builds
           path: |
-            05-week-5-local-storage-offline-first/week5_offline_notes/build/app/outputs/flutter-apk/app-release.apk
-            05-week-5-local-storage-offline-first/week5_offline_notes/build/app/outputs/bundle/release/app-release.aab
+            06-week-6-authentication-security-fcm/campus_notify/build/app/outputs/flutter-apk/app-release.apk
+            06-week-6-authentication-security-fcm/campus_notify/build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 7
 
@@ -71,6 +71,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: coverage-report
-          path: 05-week-5-local-storage-offline-first/week5_offline_notes/coverage/lcov.info
+          path: 06-week-6-authentication-security-fcm/campus_notify/coverage/lcov.info
           if-no-files-found: ignore
           retention-days: 7

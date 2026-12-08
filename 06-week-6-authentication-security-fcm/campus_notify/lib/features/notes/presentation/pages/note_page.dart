@@ -13,8 +13,7 @@ class NotesPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Notes')),
       body: state.when(
-        loading: () =>
-            const Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorView(
           message: '$e',
           onRetry: () => ref.invalidate(notesProvider),

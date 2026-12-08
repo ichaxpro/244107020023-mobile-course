@@ -1,5 +1,9 @@
+import 'dart:async';
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -16,7 +20,9 @@ final router = GoRouter(
   redirect: (context, state) {
     final loggedIn = container.read(authStateProvider).value ?? false;
     final goingLogin = state.matchedLocation == AppRoutes.login;
-    final goingAnnouncement = state.matchedLocation.startsWith('/announcement/');
+    final goingAnnouncement = state.matchedLocation.startsWith(
+      '/announcement/',
+    );
     if (!loggedIn && !goingLogin && !goingAnnouncement) return AppRoutes.login;
     if (loggedIn && goingLogin) return AppRoutes.home;
     return null;
@@ -26,9 +32,8 @@ final router = GoRouter(
     GoRoute(path: AppRoutes.home, builder: (_, _) => const HomePage()),
     GoRoute(
       path: AppRoutes.announcement,
-      builder: (_, state) => AnnouncementPage(
-        id: state.pathParameters['id'] ?? '',
-      ),
+      builder: (_, state) =>
+          AnnouncementPage(id: state.pathParameters['id'] ?? ''),
     ),
   ],
 );
@@ -37,26 +42,38 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
 
+  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+  PlatformDispatcher.instance.onError = (error, stack) {
+    unawaited(
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true),
+    );
+    return true;
+  };
+
   registerBackgroundHandler();
 
   await requestNotificationPermission();
-  await initLocalNotifications(onNavigate: (route) {
-    router.go(route);
-  });
-  await initFcmToken(onToken: (token) async {
-    debugPrint('FCM Registration Token: $token');
-  });
+  await initLocalNotifications(
+    onNavigate: (route) {
+      router.go(route);
+    },
+  );
+  await initFcmToken();
 
   listenForeground((route) {
     router.go(route);
   });
 
-  runApp(
-    UncontrolledProviderScope(
-      container: container,
-      child: const MyApp(),
-    ),
-  );
+  // Restore the stored session before the router runs its first redirect.
+  try {
+    await container
+        .read(authStateProvider.future)
+        .timeout(const Duration(seconds: 5));
+  } catch (error, stack) {
+    unawaited(FirebaseCrashlytics.instance.recordError(error, stack));
+  }
+
+  runApp(UncontrolledProviderScope(container: container, child: const MyApp()));
 
   // Handle deep link from terminated or initial notification state after app builds
   WidgetsBinding.instance.addPostFrameCallback((_) async {
