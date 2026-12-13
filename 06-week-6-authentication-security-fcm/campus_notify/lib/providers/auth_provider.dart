@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/auth_repository.dart';
 import '../data/token_store.dart';
 
-final tokenStoreProvider = Provider<TokenStore>((ref) => TokenStore());
+final tokenStoreProvider = Provider<TokenStore>((ref) => SecureTokenStore());
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepository(),
 );
