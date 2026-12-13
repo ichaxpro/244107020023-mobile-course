@@ -1,120 +1,130 @@
 # Security Review - Campus Notify
 
-Method: static review of source and Android configuration, then dynamic checks
-on my own build. Status values: **Open**, **Fix applied** (code changed, not yet
-verified), **Verified**, **Accepted**.
+I reviewed the source and Android configuration, then checked a few things on
+my own build and phone. Status values: **Open**, **Fix applied** (code
+changed, not checked yet), **Partly verified**, **Verified**, **Accepted**.
 
-Rules followed: only my own app, no real personal data, no tokens or API keys
-in this document.
+Only my own app was tested, with no real personal data. No tokens or API keys
+are written in this document.
 
 ## Findings
 
 ### SEC-001 - Backup and cleartext not restricted (M8, M5)
-- **Evidence (before):** `AndroidManifest.xml` had no `allowBackup`,
-  `usesCleartextTraffic` or `networkSecurityConfig`. Dynamic check:
-  `adb shell dumpsys package com.example.campus_notify | findstr /i "flags"`
-  -> output (build lama yang terpasang di HP, 13 Des 2026):
-  `pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]`
-- **Impact:** app data may be included in backups; no explicit HTTPS-only policy.
-- **Fix:** `allowBackup="false"`, `usesCleartextTraffic="false"`,
-  `res/xml/network_security_config.xml` (cleartext off, system CAs only).
-- **Verification (after):** same `dumpsys` command, `ALLOW_BACKUP` should be
-  absent -> output (setelah memasang `app-release.apk` hasil build baru):
-  `pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]`. `ALLOW_BACKUP` sudah hilang,
-  jadi bagian backup **terverifikasi**. Pengaturan cleartext dan
-  `network_security_config` **belum diverifikasi** oleh pemeriksaan ini.
-- **Status:** Fix applied
+- **Before:** `AndroidManifest.xml` had no `allowBackup`, `usesCleartextTraffic`
+  or `networkSecurityConfig`. On the phone, the installed app showed this:
+
+  ```
+  adb shell dumpsys package com.example.campus_notify | findstr /i "flags"
+  pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ALLOW_BACKUP ]
+  ```
+- **Impact:** app data can end up in backups, and there was no explicit
+  HTTPS-only rule.
+- **Fix:** `allowBackup="false"`, `usesCleartextTraffic="false"`, and
+  `res/xml/network_security_config.xml` (no cleartext, system CAs only).
+- **After:** same command on the new release APK:
+
+  ```
+  pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+  ```
+
+  `ALLOW_BACKUP` is gone. This check does not show the cleartext setting.
+- **Status:** Partly verified (backup only)
 
 ### SEC-002 - No obfuscation in release builds (M7)
-- **Evidence (before):** `flutter build` commands (local and CI) had no
-  `--obfuscate`. Check: `TODO: e.g. list of readable class names in the old APK`
-- **Impact:** release code is easier to analyse. Obfuscation is not encryption.
-- **Fix:** `--obfuscate --split-debug-info=build/symbols` in CI; symbols are
-  uploaded as a separate artifact.
-- **Verification (after):** build with `--obfuscate --split-debug-info` succeeded
-  (APK 46.5 MB) and installed on the device. App still works on a device: `TODO`.
-  **Caveat:** the build printed a warning that the generated ELF library still
-  contains unobfuscated DWARF debugging information and suggested `--strip`.
-  Obfuscation is therefore incomplete until this is checked against the current
-  Flutter documentation. Do not claim full obfuscation. Crashlytics readability of obfuscated Dart stack traces: `TODO`
-  (follow the Crashlytics docs for uploading Dart symbols if needed).
-- **Status:** Fix applied
+- **Before:** `flutter build` was run without `--obfuscate`, locally and in CI.
+- **Impact:** the release code is easier to read. Obfuscation is not encryption.
+- **Fix:** `--obfuscate --split-debug-info=build/symbols` in CI. The symbols
+  are uploaded as a separate artifact.
+- **After:** the build with these flags succeeded (APK 46.5 MB) and installed
+  on the phone. The build also warned that the native library still contains
+  unobfuscated DWARF debug information and suggested `--strip`. I did not add
+  that flag, so I do not claim the build is fully obfuscated.
+- **Status:** Partly verified
 
 ### SEC-003 - Hardcoded API base URL (M5, M1)
-- **Evidence (before):** `lib/data/api_client.dart` contained the URL literal.
-- **Impact:** environment change needs a code change. The value is configuration,
-  not a secret, and compiled values are extractable.
-- **Fix:** `lib/core/app_config.dart` reads `API_BASE_URL` from
-  `--dart-define`; `buildApiClient` asserts HTTPS. Unit test checks the default.
-- **Status:** Fix applied
+- **Before:** `lib/data/api_client.dart` had the URL written in the code.
+- **Impact:** changing environments meant changing code. The URL is
+  configuration, not a secret, and anything compiled in can be extracted.
+- **Fix:** `lib/core/app_config.dart` reads `API_BASE_URL` from `--dart-define`.
+  `buildApiClient` asserts that the URL starts with `https://`.
+- **After:** a unit test checks that the default URL uses HTTPS (passes).
+- **Status:** Verified (default value only)
 
 ### SEC-004 - Untrusted notification route (M4)
-- **Evidence (before):** `routeFromMessage` returned any `route` string from FCM
-  data, which was passed to `router.go`. Example: `/login` was accepted.
-- **Impact:** crafted data can send the user to unintended screens.
-- **Fix:** only `^/announcement/\d{1,9}$` is accepted, everything else falls back
-  to `/`. Unit tests list rejected values.
-- **Status:** Fix applied
+- **Before:** `routeFromMessage` returned any `route` from the notification
+  data, and it was passed straight to `router.go`. For example `/login` was accepted.
+- **Impact:** crafted notification data could send the user to screens that
+  were not meant to be opened that way.
+- **Fix:** only `/announcement/<number>` is accepted. Everything else becomes `/`.
+- **After:** unit tests check eight rejected values and the accepted forms (pass).
+- **Status:** Verified (unit tests)
 
-### SEC-005 - Token store untestable, key typo (M9)
-- **Evidence (before):** `refresh _token` key (with a space); tests used a fake
-  class that never touched the real code.
-- **Good practice found:** tokens are in `flutter_secure_storage`, not
-  `SharedPreferences`.
-- **Fix:** `TokenStore` is an interface with `SecureTokenStore`; key corrected;
-  tests now cover login, failed login, restore and logout with the real
-  `AuthNotifier`.
-- **Note:** the old key name is no longer read, so a previously stored refresh
-  token is ignored. Acceptable because authentication is a mock.
-- **Status:** Fix applied
+### SEC-005 - Token store not testable, key typo (M9)
+- **Before:** the refresh key was written as `refresh _token` (with a space),
+  and the old tests used a fake class that never ran the real code. Tokens
+  were already kept in `flutter_secure_storage`, which is the right place.
+- **Fix:** `TokenStore` is now an interface with `SecureTokenStore`. The key is
+  fixed. New tests run the real `AuthNotifier` for restoring a session, login,
+  failed login and logout.
+- **Side effect:** the old key is no longer read, so an old refresh token is
+  ignored. This does not matter because login is a mock.
+- **After:** the tests pass.
+- **Status:** Verified (unit tests, with an in-memory store)
 
 ### SEC-006 - Notes database not encrypted (M9)
-- **Evidence:** `note_local_db.dart` opens plain SQLite.
-- **Decision:** accepted for now, see `risk-register.md`. `allowBackup=false`
-  (SEC-001) reduces one exposure path.
+- **Evidence:** `note_local_db.dart` opens a plain SQLite database.
+- **Decision:** accepted for now, see `risk-register.md`. Turning off backup
+  (SEC-001) closes one way to get the data.
 - **Status:** Accepted
 
-### SEC-007 - Mock authentication and debug-signed release (M3, M8)
-- **Evidence:** `auth_repository.dart` simulates login; `build.gradle.kts` signs
-  release with the debug key; the router guard only runs on the client.
-- **Decision:** accepted for the beta, see `risk-register.md`.
+### SEC-007 - Mock login and debug-signed release (M3, M8)
+- **Evidence:** `auth_repository.dart` fakes the login, `build.gradle.kts` signs
+  the release build with the debug key, and the route guard only runs in the app.
+- **Decision:** accepted for the beta only, see `risk-register.md`.
 - **Status:** Accepted
 
-### SEC-008 - `google-services.json` in repository (M1)
-- **Evidence:** file is tracked by Git.
+### SEC-008 - `google-services.json` is in the repository (M1)
+- **Evidence:** the file is tracked by Git.
 - **Assessment:** Firebase client config is not a secret, but the API key
-  should be restricted in Google Cloud Console. Restriction check: `TODO`.
+  should be restricted in Google Cloud Console. I have not checked that yet.
 - **Status:** Open
 
-### SEC-009 - No dependency review in CI (M2)
-- **Fix:** CI step `flutter pub outdated`.
+### SEC-009 - No dependency check in CI (M2)
+- **Fix:** CI now runs `flutter pub outdated`.
 - **Evidence:** `flutter pub get` reported 49 packages with newer versions that
-  are incompatible with the current constraints (13 Des 2026), and the release
-  build warned that firebase_analytics, firebase_core and firebase_crashlytics
-  apply the Kotlin Gradle Plugin, which future Flutter versions may reject.
-  Decisions on which packages to update: `TODO`.
-- **Status:** Fix applied
+  do not fit the current constraints. The release build also warned that
+  firebase_analytics, firebase_core and firebase_crashlytics apply the Kotlin
+  Gradle Plugin, which future Flutter versions may stop supporting.
+- **Status:** Fix applied (I have not decided which packages to update)
 
-## Verification checklist
+## Checks I ran
 
 | Check | Result |
 |---|---|
 | `dart format lib test` | 24 files, 0 changed |
 | `flutter analyze --fatal-infos` | No issues found |
 | `flutter test` | 9 tests passed |
-| Release build with obfuscation | Built; DWARF warning noted in SEC-002 |
-| Login, restart, notification tap on device | TODO |
-| CI green | TODO |
+| Release build with obfuscation | Built, with the DWARF warning from SEC-002 |
+| `dumpsys` before and after | `ALLOW_BACKUP` present before, gone after |
+| CI | Passed, see below |
 
-## Penggunaan AI
+![CI result](../screenshots/image.png)
 
-- **Tool:** Claude (Anthropic).
-- **What it was used for:** reading the source and Android configuration and
-  proposing candidate findings and code changes.
-- **Context shared:** project source files. No tokens, credentials or personal
-  data were intentionally shared. `google-services.json` was read during
-  the session; its API key is not reproduced here.
-- **What I verified myself:** `TODO` (which findings were reproduced, which were
-  false positives, which suggestions I rejected and why).
-- **Limits:** the AI did not run the code. Every item marked "Fix applied" is
-  unverified until the checklist above is filled in.
+## Not checked
+
+- Whether cleartext traffic is actually blocked on the phone.
+- A full manual run of the app after the changes (login, restart, notification tap).
+- Whether obfuscated Dart stack traces are readable in Crashlytics.
+
+## AI use
+
+I used Claude (Anthropic) to read the project, suggest the findings and write
+the first version of the code changes and these documents. It had access to the
+project source files only. I did not give it passwords or personal data, and
+it read `google-services.json`, whose key is not copied here.
+
+The AI did not run anything. I ran the commands myself: format, analyze, tests,
+the release build, the install, the `dumpsys` checks before and after, and CI.
+Findings I did not test myself (SEC-006 to SEC-008) come from reading the code
+and are marked as accepted or open, not verified. I decided not to add
+certificate pinning, because there is no real API to pin (see `risk-register.md`).
