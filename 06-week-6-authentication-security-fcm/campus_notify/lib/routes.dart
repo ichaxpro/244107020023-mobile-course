@@ -5,8 +5,14 @@ class AppRoutes {
   static String announcementDetail(String id) => '/announcement/$id';
 }
 
+// Notification data comes from outside the app, so it is untrusted input.
+// Only an announcement detail route is accepted; anything else falls back
+// to home.
+final RegExp _allowedNotificationRoute = RegExp(r'^/announcement/\d{1,9}$');
+
 String routeFromMessage(Map<String, dynamic> data) {
-  final route = data['route']?.toString() ?? '/';
-  if (route.isEmpty) return '/';
-  return route.startsWith('/') ? route : '/$route';
+  final raw = data['route']?.toString().trim() ?? '';
+  if (raw.isEmpty) return AppRoutes.home;
+  final route = raw.startsWith('/') ? raw : '/$raw';
+  return _allowedNotificationRoute.hasMatch(route) ? route : AppRoutes.home;
 }

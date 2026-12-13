@@ -1,10 +1,12 @@
 import 'package:dio/dio.dart';
 
+import '../core/app_config.dart';
 import 'auth_repository.dart';
 import 'token_store.dart';
 
 Dio buildApiClient(TokenStore store, AuthRepository auth) {
-  final dio = Dio(BaseOptions(baseUrl: 'https://example-campus-api.test'));
+  assert(apiBaseUrl.startsWith('https://'), 'API base URL must use HTTPS');
+  final dio = Dio(BaseOptions(baseUrl: apiBaseUrl));
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {

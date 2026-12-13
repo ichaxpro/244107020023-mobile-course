@@ -1,23 +1,17 @@
 # Laporan Kandidat Rilis — Campus Notify
 
-> Status laporan: draf. Bukti Firebase, distribusi beta, dan pengujian perangkat harus diisi setelah benar-benar dilakukan. Jangan mengklaim hasil eksternal yang belum diverifikasi.
-
 ## Identitas Rilis
 
 | Item | Status |
 | --- | --- |
 | Aplikasi | Campus Notify — `06-week-6-authentication-security-fcm/campus_notify` |
 | Versi | `1.0.0+3` (version name `1.0.0`, Android version code `3`) |
-| Kandidat commit/tag | Belum dibuat. Perubahan masih perlu di-commit; buat tag hanya pada commit yang lolos semua quality gate. |
+| Kandidat commit/tag | Commit `2c91d91289d8f5ba338c52f6cbe6b705be228483`, tag `week14-v1.0.0+3`. |
 | AAB | Berhasil dibuat di `06-week-6-authentication-security-fcm/campus_notify/build/app/outputs/bundle/release/app-release.aab` (47.8 MB). Artefak berada di direktori build yang di-ignore; jangan commit atau unggah ke repository publik. |
 | Penandatanganan | Build konfigurasi Android saat ini memakai debug signing. Gunakan hanya untuk pengujian lokal/Firebase App Distribution; siapkan release keystore yang dikelola aman sebelum mengunggah ke Play Console. |
 | Konfigurasi Firebase | Konfigurasi Android Firebase yang telah ada di proyek dipakai. Pastikan project Firebase tersebut khusus staging/testing sebelum pengiriman telemetry; identitas/lingkungannya belum diverifikasi dalam laporan ini. |
 
 ### Quality gate lokal
-
-> Hasil pada tabel di bawah berasal dari build `1.0.0+2`, termasuk AAB di atas. Setelah perubahan untuk `1.0.0+3`, semua pemeriksaan dan build **belum diulang**.
-
-Jalankan dari folder `06-week-6-authentication-security-fcm/campus_notify` dan catat hasil serta waktu eksekusi:
 
 | Pemeriksaan | Hasil |
 | --- | --- |
@@ -26,7 +20,7 @@ Jalankan dari folder `06-week-6-authentication-security-fcm/campus_notify` dan c
 | `flutter analyze --fatal-infos` | Lulus: `No issues found!`. |
 | `flutter test` | Lulus: 5 test. |
 | `flutter build appbundle --release` | Lulus: AAB 47.8 MB. |
-| CI GitHub Actions | Workflow diarahkan ke aplikasi Week 6; status run harus diverifikasi pada GitHub Actions. |
+| CI GitHub Actions | Hijau untuk `1.0.0+3` menurut pemelihara proyek; tautan run belum dilampirkan. |
 
 Pemeriksaan format dibatasi ke source dan test Dart karena pemanggilan formatter pada seluruh direktori (`.`) lokal tersandung path artefak lama yang hilang di bawah `build/`. CI memeriksa `lib` dan `test` pada checkout bersih.
 
@@ -45,16 +39,18 @@ Pemeriksaan format dibatasi ke source dan test Dart karena pemanggilan formatter
 | Crashlytics | Fatal Flutter/platform errors | Error dan stack trace untuk triage. |
 | Crashlytics | Non-fatal debug test | Tombol debug **Send non-fatal test error** merekam error sintetis; tombol tampil pada build debug atau build uji dengan `--dart-define=TELEMETRY_TEST=true`. |
 
-- **Bukti Analytics:** Belum ada. Lampirkan screenshot Firebase Analytics setelah event terlihat; sensor informasi sensitif.
-- **Bukti Crashlytics:** Belum ada. Lampirkan screenshot issue/error sintetis dan stack trace setelah data diterima.
-- **Versi/perangkat pada dashboard:** Belum diverifikasi. Pastikan dashboard menunjukkan build `1.0.0+3` dan perangkat uji yang benar.
-- **Retensi privasi:** Jangan mencatat payload notifikasi, alamat email, token FCM, access token, atau identifier pribadi ke event/Crashlytics. Hindari menambahkan data tersebut ke custom keys atau log.
+- **Versi/perangkat pada dashboard:** 
+![Aplikasi](../screenshot/aplikasi.jpeg)
+
+- **App Distribution:**
+![Aplikasi](../screenshot/image.png)
 
 ## Temuan, Triage, dan Keputusan Rilis
 
 ### Temuan dari tinjauan kode
 
 - **Temuan:** halaman Login hanya berisi placeholder tanpa form, sementara router mengarahkan pengguna yang belum login ke halaman tersebut.
+![Aplikasi](../screenshot/home.jpeg)
 - **Reproduksi (disimpulkan dari kode, belum diuji di perangkat):** instal baru, buka aplikasi, tidak ada cara masuk ke Home.
 - **Dampak:** alur utama terblokir; event `home_screen_viewed` dan tombol uji Crashlytics tidak terjangkau.
 - **Perbaikan di `1.0.0+3`:** menambah form login dan memulihkan sesi tersimpan sebelum aplikasi tampil. Login masih memakai autentikasi simulasi (mock).

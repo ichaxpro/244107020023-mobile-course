@@ -41,6 +41,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Report outdated dependencies
+        run: flutter pub outdated
+
       - name: Check Dart formatting
         run: dart format --output=none --set-exit-if-changed lib test
 
@@ -51,10 +54,10 @@ jobs:
         run: flutter test --coverage
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: flutter build apk --release --obfuscate --split-debug-info=build/symbols
 
       - name: Build release App Bundle (AAB)
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
 
       - name: Upload Android build artifacts
         uses: actions/upload-artifact@v7
@@ -63,6 +66,14 @@ jobs:
           path: |
             06-week-6-authentication-security-fcm/campus_notify/build/app/outputs/flutter-apk/app-release.apk
             06-week-6-authentication-security-fcm/campus_notify/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload debug symbols
+        uses: actions/upload-artifact@v7
+        with:
+          name: debug-symbols
+          path: 06-week-6-authentication-security-fcm/campus_notify/build/symbols
           if-no-files-found: error
           retention-days: 7
 
